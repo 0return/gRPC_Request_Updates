@@ -1,0 +1,52 @@
+# Commands on the server
+
+wget https://github.com/openconfig/gnmic/releases/download/v0.40.0/gnmic_0.40.0_linux_x86_64.tar.gz
+tar -xzf gnmic_0.40.0_linux_x86_64.tar.gz
+chmod +x gnmic
+sudo mv gnmic /usr/local/bin/
+
+# find certioficate on clab
+
+find ~/SRL/SR-L-Presentacion/gNMI/clab-Lab_gNMI -name "*.pem"
+
+
+# sysname
+
+gnmic -a 172.20.20.3:57400 \
+-u gnmi -p gnmi \
+--tls-ca ~/SRL/SR-L-Presentacion/SNMP-gNMI/clab-Lab_gNMI/.tls/ca/ca.pem \
+-e json_ietf \
+get --path /system/name
+
+
+# To avoid writing those flags every time, create a configuration file for gnmic:
+
+cat > ~/.gnmic.yaml << EOF
+username: gnmi
+password: gnmi
+skip-verify: true
+tls-cert: /home/jesusdavid/SRL/SR-L-Presentacion/SNMP-gNMI/clab-Lab_gNMI/.tls/leaf1/leaf1.pem
+tls-key: /home/jesusdavid/SRL/SR-L-Presentacion/SNMP-gNMI/clab-Lab_gNMI/leaf1/config/tls/clab-profile.key.pem
+encoding: json_ietf
+targets:
+  172.20.20.3:57400:
+EOF
+
+# sysname
+gnmic get --path /system/name
+
+# Interfaces
+gnmic get --path /interface
+
+# Network instances
+gnmic get --path /network-instance
+
+# Routes
+gnmic get --path /network-instance[name=default]/route-table
+
+# SR Linux version
+gnmic get --path /system/information
+
+# Change the sysname
+gnmic set --update-path /system/name/host-name \
+--update-value '"leaf1-nuevo"'
